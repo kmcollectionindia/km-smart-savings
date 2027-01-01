@@ -4,7 +4,7 @@
 const STORAGE_KEY = "km-smart-savings-v1";
 const GOAL_AMOUNT = 66795;
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 let deposits = [];
 let isDark = true;
@@ -13,6 +13,7 @@ function loadData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     const data = saved ? JSON.parse(saved) : [];
+
     deposits = Array.isArray(data)
       ? data.filter(item =>
           item &&
@@ -53,8 +54,8 @@ function showMessage(message, error = false) {
 
 function renderDashboard() {
   const total = deposits.reduce((sum, item) => sum + item.amount, 0);
-
   const now = new Date();
+
   const monthly = deposits
     .filter(item => {
       const date = new Date(item.date + "T00:00:00");
@@ -137,18 +138,14 @@ function addDeposit() {
   const amount = Number($("depositAmount").value);
   const note = $("depositNote").value.trim();
 
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
     showMessage("Please enter a valid amount.", true);
     return;
   }
 
-  if (amount > 100000000) {
-    showMessage("Amount is too large.", true);
-    return;
-  }
-
   const deposit = {
-    id: Date.now().toString() + "-" + Math.random().toString(36).slice(2, 8),
+    id: Date.now().toString() + "-" +
+      Math.random().toString(36).slice(2, 8),
     amount: Math.round(amount * 100) / 100,
     note,
     date: new Date().toLocaleDateString("en-CA")
@@ -175,6 +172,7 @@ function editDeposit(id) {
   if (input === null) return;
 
   const amount = Number(input);
+
   if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
     alert("Please enter a valid amount.");
     return;
@@ -225,6 +223,19 @@ function toggleTheme() {
   document.body.style.color = isDark ? "#edf3ff" : "#172033";
 }
 
+// STEP 6: SERVICE WORKER REGISTRATION
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+
+  navigator.serviceWorker.register("./sw.js")
+    .then(registration => {
+      console.log("Service Worker registered:", registration.scope);
+    })
+    .catch(error => {
+      console.error("Service Worker registration failed:", error);
+    });
+}
+
 function startApp() {
   loadData();
 
@@ -239,3 +250,5 @@ if (document.readyState === "loading") {
 } else {
   startApp();
 }
+
+window.addEventListener("load", registerServiceWorker);
