@@ -1,0 +1,241 @@
+
+"use strict";
+
+const STORAGE_KEY = "km-smart-savings-v1";
+const GOAL_AMOUNT = 66795;
+
+const $ = (id) => document.getElementById(id);
+
+let deposits = [];
+let isDark = true;
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const data = saved ? JSON.parse(saved) : [];
+    deposits = Array.isArray(data)
+      ? data.filter(item =>
+          item &&
+          typeof item.id === "string" &&
+          Number.isFinite(item.amount) &&
+          item.amount > 0 &&
+          typeof item.date === "string"
+        )
+      : [];
+  } catch {
+    deposits = [];
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(deposits));
+    return true;
+  } catch {
+    showMessage("Could not save data. Check browser storage.", true);
+    return false;
+  }
+}
+
+function money(amount) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2
+  }).format(amount);
+}
+
+function showMessage(message, error = false) {
+  const element = $("formMessage");
+  element.textContent = message;
+  element.style.color = error ? "#ff8585" : "#36d6a0";
+}
+
+function renderDashboard() {
+  const total = deposits.reduce((sum, item) => sum + item.amount, 0);
+
+  const now = new Date();
+  const monthly = deposits
+    .filter(item => {
+      const date = new Date(item.date + "T00:00:00");
+      return date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth();
+    })
+    .reduce((sum, item) => sum + item.amount, 0);
+
+  const percentage = Math.min((total / GOAL_AMOUNT) * 100, 100);
+  const remaining = Math.max(GOAL_AMOUNT - total, 0);
+
+  $("totalSavings").textContent = money(total);
+  $("monthlySavings").textContent = money(monthly);
+  $("depositCount").textContent = deposits.length;
+  $("goalAmount").textContent = money(GOAL_AMOUNT);
+  $("goalProgress").textContent = percentage.toFixed(1) + "% of your goal";
+  $("progressBar").style.width = percentage + "%";
+  $("remainingAmount").textContent =
+    remaining > 0 ? money(remaining) + " remaining" : "Goal completed!";
+
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = $("depositHistory");
+  container.replaceChildren();
+
+  const sorted = [...deposits].sort((a, b) =>
+    b.date.localeCompare(a.date) || b.id.localeCompare(a.id)
+  );
+
+  if (sorted.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "No deposits yet. Start saving today!";
+    container.appendChild(empty);
+    return;
+  }
+
+  sorted.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+
+    const details = document.createElement("div");
+    const date = document.createElement("small");
+    date.textContent = item.date;
+
+    const note = document.createElement("div");
+    note.textContent = item.note || "Savings deposit";
+
+    details.append(date, note);
+
+    const right = document.createElement("div");
+    right.style.textAlign = "right";
+
+    const amount = document.createElement("strong");
+    amount.textContent = "+" + money(item.amount);
+
+    const actions = document.createElement("div");
+
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => editDeposit(item.id));
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.style.marginLeft = "8px";
+    remove.addEventListener("click", () => deleteDeposit(item.id));
+
+    actions.append(edit, remove);
+    right.append(amount, actions);
+    row.append(details, right);
+    container.appendChild(row);
+  });
+}
+
+function addDeposit() {
+  const amount = Number($("depositAmount").value);
+  const note = $("depositNote").value.trim();
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("Please enter a valid amount.", true);
+    return;
+  }
+
+  if (amount > 100000000) {
+    showMessage("Amount is too large.", true);
+    return;
+  }
+
+  const deposit = {
+    id: Date.now().toString() + "-" + Math.random().toString(36).slice(2, 8),
+    amount: Math.round(amount * 100) / 100,
+    note,
+    date: new Date().toLocaleDateString("en-CA")
+  };
+
+  deposits.push(deposit);
+
+  if (!saveData()) {
+    deposits.pop();
+    return;
+  }
+
+  $("depositAmount").value = "";
+  $("depositNote").value = "";
+  showMessage("Deposit saved successfully!");
+  renderDashboard();
+}
+
+function editDeposit(id) {
+  const item = deposits.find(entry => entry.id === id);
+  if (!item) return;
+
+  const input = prompt("Enter updated amount (₹):", item.amount);
+  if (input === null) return;
+
+  const amount = Number(input);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
+    alert("Please enter a valid amount.");
+    return;
+  }
+
+  const oldAmount = item.amount;
+  item.amount = Math.round(amount * 100) / 100;
+
+  if (!saveData()) {
+    item.amount = oldAmount;
+    return;
+  }
+
+  renderDashboard();
+}
+
+function deleteDeposit(id) {
+  if (!confirm("Are you sure you want to delete this deposit?")) return;
+
+  const oldDeposits = deposits;
+  deposits = deposits.filter(item => item.id !== id);
+
+  if (!saveData()) {
+    deposits = oldDeposits;
+    return;
+  }
+
+  renderDashboard();
+}
+
+function toggleTheme() {
+  isDark = !isDark;
+
+  document.documentElement.style.setProperty(
+    "--bg", isDark ? "#101827" : "#f1f5f9"
+  );
+  document.documentElement.style.setProperty(
+    "--panel", isDark ? "#1a2639" : "#ffffff"
+  );
+  document.documentElement.style.setProperty(
+    "--text", isDark ? "#edf3ff" : "#172033"
+  );
+  document.documentElement.style.setProperty(
+    "--muted", isDark ? "#94a3b8" : "#64748b"
+  );
+
+  document.body.style.background = isDark ? "#101827" : "#f1f5f9";
+  document.body.style.color = isDark ? "#edf3ff" : "#172033";
+}
+
+function startApp() {
+  loadData();
+
+  $("depositButton").addEventListener("click", addDeposit);
+  $("themeToggle").addEventListener("click", toggleTheme);
+
+  renderDashboard();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startApp);
+} else {
+  startApp();
+}
