@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="KM Smart Savings - Your personal savings companion." />
+  <title>KM Smart Savings</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">KM</div>
+        <div>
+          <h1>KM SMART SAVINGS</h1>
+          <p>Your money, your future.</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="icon-button" aria-label="Toggle theme">☼</button>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <p class="eyebrow">PERSONAL SAVINGS DASHBOARD</p>
+        <h2>Save smarter.<br /><span>Grow stronger.</span></h2>
+        <p>Small steps today. A stronger tomorrow.</p>
+      </section>
+
+      <section class="summary-grid">
+        <article class="summary-card main-card">
+          <p>Total Savings</p>
+          <h2 id="totalSavings">₹0.00</h2>
+          <span id="goalProgress">0% of your goal</span>
+        </article>
+        <article class="summary-card">
+          <p>This Month</p>
+          <h3 id="monthlySavings">₹0.00</h3>
+        </article>
+        <article class="summary-card">
+          <p>Total Deposits</p>
+          <h3 id="depositCount">0</h3>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR TARGET</p>
+            <h2>2027 Savings Goal</h2>
+          </div>
+          <span class="goal-icon">◎</span>
+        </div>
+        <div class="goal-numbers">
+          <strong id="goalAmount">₹66,795</strong>
+          <span>Target amount</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill"></div>
+        </div>
+        <p id="remainingAmount">₹66,795 remaining</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SAVINGS ACTIVITY</p>
+            <h2>Quick Deposit</h2>
+          </div>
+        </div>
+        <label for="depositAmount">Amount (₹)</label>
+        <input id="depositAmount" type="number" min="1" step="0.01" placeholder="Enter amount" />
+        <label for="depositNote">Note (optional)</label>
+        <input id="depositNote" type="text" maxlength="100" placeholder="e.g. Daily savings" />
+        <button id="depositButton" class="primary-button">+ Add Deposit</button>
+        <p id="formMessage" role="status"></p>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR RECORDS</p>
+            <h2>Recent Deposits</h2>
+          </div>
+        </div>
+        <div id="depositHistory" class="history-list">
+          <p class="empty-state">No deposits yet. Start saving today!</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>KM SMART SAVINGS</p>
+      <span>Build your future, one day at a time.</span>
+    </footer>
+  </div>
+  <script src="src/app.js"></script>
+</body>
+</html>
