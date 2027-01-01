@@ -1,0 +1,288 @@
+
+:root {
+  font-family: Inter, Arial, sans-serif;
+  color: #edf3ff;
+  background: #101827;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --bg: #101827;
+  --panel: #1a2639;
+  --text: #edf3ff;
+  --muted: #94a3b8;
+  --accent: #36d6a0;
+  --border: #2b3a50;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, input {
+  font: inherit;
+}
+
+#app {
+  width: min(100% - 32px, 850px);
+  margin: auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #09251d;
+  font-weight: 900;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.brand p, .welcome > p:last-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.icon-button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.welcome {
+  padding: 42px 0 26px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.welcome h2 {
+  margin: 12px 0;
+  font-size: clamp(32px, 7vw, 48px);
+  line-height: 1.12;
+}
+
+.welcome h2 span {
+  color: var(--accent);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.summary-card, .panel {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.summary-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.summary-card h2, .summary-card h3 {
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+
+.main-card {
+  background: linear-gradient(135deg, #174b43, #1a2639);
+}
+
+.main-card h2 {
+  color: var(--accent);
+  font-size: clamp(25px, 5vw, 34px);
+}
+
+.main-card span {
+  color: #c3f5e5;
+  font-size: 12px;
+}
+
+.panel {
+  margin-bottom: 18px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-heading h2 {
+  margin-top: 7px;
+  font-size: 20px;
+}
+
+.goal-icon {
+  color: var(--accent);
+  font-size: 30px;
+}
+
+.goal-numbers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 20px 0;
+}
+
+.goal-numbers strong {
+  font-size: 30px;
+}
+
+.goal-numbers span, .panel > p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.progress-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #334155;
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width .3s ease;
+}
+
+label {
+  display: block;
+  margin: 16px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  background: var(--bg);
+  color: var(--text);
+}
+
+input:focus {
+  border-color: var(--accent);
+}
+
+.primary-button {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #09251d;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.primary-button:active {
+  transform: scale(.98);
+}
+
+.history-list {
+  display: grid;
+  gap: 10px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.history-item small, .empty-state {
+  color: var(--muted);
+}
+
+.history-item strong {
+  color: var(--accent);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 20px 0;
+}
+
+footer {
+  padding: 24px 0 35px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+footer p {
+  color: var(--accent);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .main-card {
+    grid-column: 1 / -1;
+  }
+
+  .summary-card, .panel {
+    padding: 17px;
+  }
+
+  .welcome {
+    padding-top: 30px;
+  }
+}
