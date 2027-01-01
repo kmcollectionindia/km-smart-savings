@@ -1,0 +1,19 @@
+
+{
+  "id": "/",
+  "name": "KM SMART SAVINGS",
+  "short_name": "KM Savings",
+  "description": "Your personal smart savings companion.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "lang": "en-IN",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": []
+}
