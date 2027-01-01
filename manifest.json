@@ -1,0 +1,21 @@
+
+{
+  "name": "KM SMART SAVINGS",
+  "short_name": "KM Savings",
+  "description": "Personal Smart Savings and Daily Savings Tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#064e3b",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "file_0000000098189208a0a160b6fdff6c1f.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
