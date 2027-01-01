@@ -3,11 +3,28 @@
 
 const STORAGE_KEY = "km-smart-savings-v1";
 const GOAL_AMOUNT = 66795;
+const CHALLENGE_YEAR = 2027;
 
 const $ = id => document.getElementById(id);
 
 let deposits = [];
 let isDark = true;
+
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getChallengeDay(date = new Date()) {
+  if (date.getFullYear() !== CHALLENGE_YEAR) return 0;
+
+  const start = new Date(CHALLENGE_YEAR, 0, 1);
+  const current = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+  return Math.floor((current - start) / 86400000) + 1;
+}
 
 function loadData() {
   try {
@@ -76,7 +93,96 @@ function renderDashboard() {
   $("remainingAmount").textContent =
     remaining > 0 ? money(remaining) + " remaining" : "Goal completed!";
 
+  renderChallenge();
   renderHistory();
+}
+
+function renderChallenge() {
+  const now = new Date();
+  const day = getChallengeDay(now);
+
+  const challengeDeposits = deposits.filter(item =>
+    item.challengeYear === CHALLENGE_YEAR &&
+    Number.isInteger(item.challengeDay) &&
+    item.challengeDay >= 1 &&
+    item.challengeDay <= 365
+  );
+
+  const completedDays = new Set(
+    challengeDeposits.map(item => item.challengeDay)
+  ).size;
+
+  const percentage = (completedDays / 365) * 100;
+
+  $("challengeDate").textContent =
+    now.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+  $("dailyTarget").textContent = day > 0 ? money(day) : "—";
+  $("challengeDay").textContent =
+    day > 0 ? `Day ${day} of 365` : "2027 challenge has ended";
+
+  $("challengeProgress").style.width = percentage + "%";
+  $("challengeSaved").textContent =
+    `${completedDays} of 365 days completed`;
+
+  const button = $("dailySaveButton");
+  const message = $("challengeMessage");
+
+  const alreadySaved = day > 0 && challengeDeposits.some(item =>
+    item.challengeDay === day
+  );
+
+  button.disabled = day === 0 || alreadySaved;
+
+  if (alreadySaved) {
+    button.textContent = "Today's Savings Completed ✓";
+    message.textContent = "You have already saved today's amount.";
+  } else if (day === 0) {
+    button.textContent = "Challenge Unavailable";
+    message.textContent = "This challenge runs during 2027.";
+  } else {
+    button.textContent = `Save Today's ${money(day)}`;
+    message.textContent = "Complete today's savings target.";
+  }
+}
+
+function saveDailyChallenge() {
+  const day = getChallengeDay();
+
+  if (day === 0) return;
+
+  const alreadySaved = deposits.some(item =>
+    item.challengeYear === CHALLENGE_YEAR &&
+    item.challengeDay === day
+  );
+
+  if (alreadySaved) {
+    renderChallenge();
+    return;
+  }
+
+  const deposit = {
+    id: Date.now().toString() + "-" +
+      Math.random().toString(36).slice(2, 8),
+    amount: day,
+    note: `Daily Challenge 2027 - Day ${day}`,
+    date: localDateString(),
+    challengeYear: CHALLENGE_YEAR,
+    challengeDay: day
+  };
+
+  deposits.push(deposit);
+
+  if (!saveData()) {
+    deposits.pop();
+    return;
+  }
+
+  renderDashboard();
 }
 
 function renderHistory() {
@@ -100,6 +206,7 @@ function renderHistory() {
     row.className = "history-item";
 
     const details = document.createElement("div");
+
     const date = document.createElement("small");
     date.textContent = item.date;
 
@@ -148,7 +255,7 @@ function addDeposit() {
       Math.random().toString(36).slice(2, 8),
     amount: Math.round(amount * 100) / 100,
     note,
-    date: new Date().toLocaleDateString("en-CA")
+    date: localDateString()
   };
 
   deposits.push(deposit);
@@ -160,6 +267,7 @@ function addDeposit() {
 
   $("depositAmount").value = "";
   $("depositNote").value = "";
+
   showMessage("Deposit saved successfully!");
   renderDashboard();
 }
@@ -223,7 +331,6 @@ function toggleTheme() {
   document.body.style.color = isDark ? "#edf3ff" : "#172033";
 }
 
-// STEP 6: SERVICE WORKER REGISTRATION
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
 
@@ -240,6 +347,7 @@ function startApp() {
   loadData();
 
   $("depositButton").addEventListener("click", addDeposit);
+  $("dailySaveButton").addEventListener("click", saveDailyChallenge);
   $("themeToggle").addEventListener("click", toggleTheme);
 
   renderDashboard();
